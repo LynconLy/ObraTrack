@@ -19,7 +19,7 @@ const dinheiro = (v) => limpar(formatarMoeda(v));
 // Uma obra também pode virar orçamento: as tarefas viram os itens
 export function obraComoOrcamento(obra) {
   return { numero: obra.numeroOrcamento, nome: obra.nome, cliente: obra.cliente,
-    endereco: obra.endereco, descricao: obra.descricao, itens: obra.tarefas };
+    endereco: obra.endereco, tempoObra: obra.tempoObra, descricao: obra.descricao, itens: obra.tarefas };
 }
 
 function desenharLogo(doc, x, y, k) {
@@ -35,16 +35,18 @@ function campo(doc, rotulo, valor, x, y) {
   doc.text(doc.splitTextToSize(limpar(valor) || "-", 88).slice(0, 2), x, y + 6);
 }
 
-function cabecalhoTabela(doc, y) {
+function cabecalhoTabela(doc, y, ocultar) {
   doc.setFillColor(...FAIXA); doc.rect(M, y, D - M, 7, "F");
   doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(...CINZA);
   doc.text("Nº", M + 2, y + 4.7); doc.text("SERVIÇO", M + 13, y + 4.7);
-  doc.text("VALOR", 165, y + 4.7, { align: "right" });
-  doc.text("% TOTAL", D - 2, y + 4.7, { align: "right" });
+  if (!ocultar) {
+    doc.text("VALOR", 165, y + 4.7, { align: "right" });
+    doc.text("% TOTAL", D - 2, y + 4.7, { align: "right" });
+  }
   return y + 7;
 }
 
-export async function gerarOrcamentoPdf(orc) {
+export async function gerarOrcamentoPdf(orc, { ocultarValores = false } = {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const total = orc.itens.reduce((soma, i) => soma + i.valor, 0);
 
@@ -66,17 +68,18 @@ export async function gerarOrcamentoPdf(orc) {
   campo(doc, "Cliente", orc.cliente, M, 54);
   campo(doc, "Obra", orc.nome, M + 97, 54);
   campo(doc, "Endereço", orc.endereco, M, 69);
-  campo(doc, "Validade da proposta", `${EMPRESA.validadeDias} dias`, M + 97, 69);
+  campo(doc, "Tempo de obra", orc.tempoObra, M + 97, 69);
 
   // Tabela de serviços (se passar do fim da página, continua na próxima)
-  let y = cabecalhoTabela(doc, 84);
+  let y = cabecalhoTabela(doc, 84, ocultarValores);
+  const largura = ocultarValores ? 150 : 102; // sem valores, a descrição pode ocupar mais espaço
   orc.itens.forEach((it, n) => {
     doc.setFont("helvetica", "normal"); doc.setFontSize(9.75);
-    const titulo = doc.splitTextToSize(limpar(it.titulo), 102);
+    const titulo = doc.splitTepxtToSize(limpar(it.titulo), largura);
     doc.setFontSize(8);
-    const obs = it.observacao ? doc.splitTextToSize(limpar(it.observacao), 102) : [];
+    const obs = it.observacao ? doc.splitTextToSize(limpar(it.observacao), largura) : [];
     const h = Math.max(9.5, 4.2 * titulo.length + 5 + 3.6 * obs.length);
-    if (y + h > A - 22) { doc.addPage(); y = cabecalhoTabela(doc, 16); }
+    if (y + h > A - 22) { doc.addPage(); y = cabecalhoTabela(doc, 16, ocultarValores); }
 
     doc.setFontSize(9.75); doc.setTextColor(...CINZA);
     doc.text(String(n + 1).padStart(2, "0"), M + 2, y + 6);
@@ -85,11 +88,13 @@ export async function gerarOrcamentoPdf(orc) {
       doc.setFontSize(8); doc.setTextColor(...CINZA);
       doc.text(obs, M + 13, y + 6 + 4.2 * titulo.length);
     }
-    doc.setFont("helvetica", "bold"); doc.setFontSize(9.75); doc.setTextColor(...TEXTO);
-    doc.text(dinheiro(it.valor), 165, y + 6, { align: "right" });
-    doc.setFont("helvetica", "normal"); doc.setTextColor(...CINZA);
-    const pct = total ? ((it.valor / total) * 100).toFixed(1).replace(".", ",") : "0,0";
-    doc.text(pct + "%", D - 2, y + 6, { align: "right" });
+    if (!ocultarValores) {
+      doc.setFont("helvetica", "bold"); doc.setFontSize(9.75); doc.setTextColor(...TEXTO);
+      doc.text(dinheiro(it.valor), 165, y + 6, { align: "right" });
+      doc.setFont("helvetica", "normal"); doc.setTextColor(...CINZA);
+      const pct = total ? ((it.valor / total) * 100).toFixed(1).replace(".", ",") : "0,0";
+      doc.text(pct + "%", D - 2, y + 6, { align: "right" });
+    }
     doc.setDrawColor(...LINHA); doc.setLineWidth(0.2); doc.line(M, y + h, D, y + h);
     y += h;
   });

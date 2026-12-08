@@ -3,8 +3,10 @@ import TarefaItem from "./TarefaItem";
 import FormTarefa from "./FormTarefa";
 import { ORC_STATUS, formatarMoeda, totalOrcamento } from "../utils";
 import { gerarOrcamentoPdf } from "../orcamentoPdf";
+import OpcoesPdf from "./OpcoesPdf";
 
 export default function DetalheOrcamento({ orc, onAtualizar, onVoltar, onTransformar, onVerObra }) {
+  const [pdf, setPdf] = useState(false); // janela de opções do PDF
   const [itemForm, setItemForm] = useState(null); // null = fechado | {} = novo | item = editando
 
   // Reaproveitamos o FormTarefa e o TarefaItem: um item de orçamento tem os mesmos campos
@@ -33,6 +35,7 @@ export default function DetalheOrcamento({ orc, onAtualizar, onVoltar, onTransfo
           <div><b>Cliente</b><br />{orc.cliente}</div>
           <div><b>Endereço</b><br />{orc.endereco || "—"}</div>
           <div><b>Valor total</b><br />{formatarMoeda(totalOrcamento(orc))}</div>
+          <div><b>Tempo de obra</b><br />{orc.tempoObra || "—"}</div>
           <div><b>Descrição</b><br />{orc.descricao || "—"}</div>
         </div>
         {orc.obraId ? (
@@ -44,7 +47,7 @@ export default function DetalheOrcamento({ orc, onAtualizar, onVoltar, onTransfo
           </button>
         )}
         <button className="btn" style={{ width: "100%", marginTop: 10 }} disabled={orc.itens.length === 0}
-                onClick={() => gerarOrcamentoPdf(orc)}>
+                onClick={() => setPdf(true)}>
           📄 Gerar orçamento (PDF)
         </button>
       </div>
@@ -58,6 +61,7 @@ export default function DetalheOrcamento({ orc, onAtualizar, onVoltar, onTransfo
         <TarefaItem key={i.id} tarefa={i} onEditar={() => setItemForm(i)} onExcluir={() => excluir(i.id)} />
       ))}
       {itemForm && <FormTarefa tarefa={itemForm.id ? itemForm : null} onSalvar={salvarForm} onCancelar={() => setItemForm(null)} />}
+      {pdf && <OpcoesPdf onCancelar={() => setPdf(false)} onGerar={(op) => { setPdf(false); gerarOrcamentoPdf(orc, op); }} />}
     </section>
   );
 }

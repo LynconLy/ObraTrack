@@ -4,7 +4,7 @@ import { ICONES } from "../utils";
 
 export default function FormObra({ orcamento = false, onSalvar, onCancelar }) {
   const [dados, setDados] = useState({
-    nome: "", cliente: "", telefone: "", endereco: "", inicio: "", termino: "", descricao: "", icone: ICONES[0],
+    nome: "", cliente: "", telefone: "", endereco: "", tempoObra: "", inicio: "", termino: "", descricao: "", icone: ICONES[0],
   });
 
   // Um único "mudar" serve para todos os campos: usa o atributo name de cada input
@@ -22,6 +22,7 @@ export default function FormObra({ orcamento = false, onSalvar, onCancelar }) {
         <label>Cliente <input name="cliente" value={dados.cliente} onChange={mudar} required /></label>
         <label>Telefone do cliente (WhatsApp) <input name="telefone" type="tel" inputMode="tel" value={dados.telefone} onChange={mudar} /></label>
         <label>Endereço <input name="endereco" value={dados.endereco} onChange={mudar} /></label>
+        <label>Tempo de obra <input name="tempoObra" value={dados.tempoObra} onChange={mudar} placeholder="Ex.: 45 dias" /></label>
         {!orcamento && (<>
         <label>Data de início <input name="inicio" type="date" value={dados.inicio} onChange={mudar} required /></label>
         <label>Previsão de término <input name="termino" type="date" value={dados.termino} onChange={mudar} /></label>

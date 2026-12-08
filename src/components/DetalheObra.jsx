@@ -4,11 +4,13 @@ import Progresso from "./Progresso";
 import TarefaItem from "./TarefaItem";
 import FormTarefa from "./FormTarefa";
 import { gerarOrcamentoPdf, obraComoOrcamento } from "../orcamentoPdf";
+import OpcoesPdf from "./OpcoesPdf";
 import { STATUS, ICONES, PROXIMO_STATUS, calcularProgresso, formatarMoeda, formatarData, linkWhatsApp } from "../utils";
 
-export default function DetalheObra({ obra, onAtualizar, onVoltar, onExcluir}) {
+export default function DetalheObra({ obra, onAtualizar, onVoltar }) {
   const [tarefaForm, setTarefaForm] = useState(null); // null = fechado | {} = nova | tarefa = editando
   const [escolhendoIcone, setEscolhendoIcone] = useState(false);
+  const [pdf, setPdf] = useState(false); // janela de opções do PDF
   const p = calcularProgresso(obra);
 
   // Toda mudança de tarefas passa por aqui: salva a lista nova e ajusta o status da obra
@@ -52,6 +54,7 @@ export default function DetalheObra({ obra, onAtualizar, onVoltar, onExcluir}) {
           <div><b>Início</b><br />{formatarData(obra.inicio)}</div>
           <div><b>Previsão de término</b><br />{formatarData(obra.termino)}</div>
           <div><b>Total a receber</b><br />{formatarMoeda(p.receber)}</div>
+          <div><b>Tempo de obra</b><br />{obra.tempoObra || "—"}</div>
           <div><b>Descrição</b><br />{obra.descricao || "—"}</div>
         </div>
         <Progresso obra={obra} />
@@ -59,7 +62,7 @@ export default function DetalheObra({ obra, onAtualizar, onVoltar, onExcluir}) {
           <button className="btn primario" onClick={() => window.open(linkWhatsApp(obra), "_blank")}>
             📲 Atualizar cliente
           </button>
-          <button className="btn" onClick={() => gerarOrcamentoPdf(obraComoOrcamento(obra))}>
+          <button className="btn" onClick={() => setPdf(true)}>
             📄 Gerar orçamento
           </button>
         </div>
@@ -75,11 +78,6 @@ export default function DetalheObra({ obra, onAtualizar, onVoltar, onExcluir}) {
           onAlternar={() => alternar(t.id)} onEditar={() => setTarefaForm(t)} onExcluir={() => excluir(t.id)} />
       ))}
 
-      <button className="btn perigo" style={{ width: "100%", marginTop: 24 }}
-            onClick={() => window.confirm(`Excluir a obra "${obra.nome}"? Isso apaga todas as tarefas e não pode ser desfeito.`) && onExcluir()}>
-        🗑️ Excluir obra
-      </button>
-
       {tarefaForm && (
         <FormTarefa tarefa={tarefaForm.id ? tarefaForm : null} onSalvar={salvarForm} onCancelar={() => setTarefaForm(null)} />
       )}
@@ -94,6 +92,7 @@ export default function DetalheObra({ obra, onAtualizar, onVoltar, onExcluir}) {
           <div className="botoes"><button className="btn" onClick={() => setEscolhendoIcone(false)}>Cancelar</button></div>
         </Modal>
       )}
+      {pdf && <OpcoesPdf onCancelar={() => setPdf(false)} onGerar={(op) => { setPdf(false); gerarOrcamentoPdf(obraComoOrcamento(obra), op); }} />}
     </section>
   );
 }

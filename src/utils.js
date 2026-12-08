@@ -40,7 +40,7 @@ export const totalOrcamento = (orc) => orc.itens.reduce((soma, i) => soma + i.va
 // Cria uma obra a partir do orçamento: cada item vira uma tarefa pendente com o mesmo valor
 export function orcamentoParaObra(orc) {
   return {
-    id: Date.now(), orcamentoId: orc.id, numeroOrcamento: orc.numero, status: "Planejada", icone: "🏠", inicio: "", termino: "",
+    id: Date.now(), orcamentoId: orc.id, numeroOrcamento: orc.numero, tempoObra: orc.tempoObra, status: "Planejada", icone: "🏠", inicio: "", termino: "",
     nome: orc.nome, cliente: orc.cliente, telefone: orc.telefone, endereco: orc.endereco, descricao: orc.descricao,
     tarefas: orc.itens.map((i) => ({ ...i, status: "pendente" })),
   };

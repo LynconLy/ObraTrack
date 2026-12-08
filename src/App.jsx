@@ -11,6 +11,8 @@ import "./extra.css";
 const CHAVE_OBRAS = "obratrack-obras";
 const CHAVE_ORC = "obratrack-orcamentos";
 
+// Lê uma lista salva no aparelho. Se o dado estiver quebrado, devolve lista va
+
 function carregarObras() {
   const salvas = JSON.parse(localStorage.getItem(CHAVE_OBRAS)) ?? [];
   return salvas.map((o) => ({
