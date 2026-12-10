@@ -75,7 +75,7 @@ export async function gerarOrcamentoPdf(orc, { ocultarValores = false } = {}) {
   const largura = ocultarValores ? 150 : 102; // sem valores, a descrição pode ocupar mais espaço
   orc.itens.forEach((it, n) => {
     doc.setFont("helvetica", "normal"); doc.setFontSize(9.75);
-    const titulo = doc.splitTepxtToSize(limpar(it.titulo), largura);
+    const titulo = doc.splitTextToSize(limpar(it.titulo), largura);
     doc.setFontSize(8);
     const obs = it.observacao ? doc.splitTextToSize(limpar(it.observacao), largura) : [];
     const h = Math.max(9.5, 4.2 * titulo.length + 5 + 3.6 * obs.length);

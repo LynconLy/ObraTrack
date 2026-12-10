@@ -61,7 +61,7 @@ export default function DetalheOrcamento({ orc, onAtualizar, onVoltar, onTransfo
         <TarefaItem key={i.id} tarefa={i} onEditar={() => setItemForm(i)} onExcluir={() => excluir(i.id)} />
       ))}
       {itemForm && <FormTarefa tarefa={itemForm.id ? itemForm : null} onSalvar={salvarForm} onCancelar={() => setItemForm(null)} />}
-      {pdf && <OpcoesPdf onCancelar={() => setPdf(false)} onGerar={(op) => { setPdf(false); gerarOrcamentoPdf(orc, op); }} />}
+      {pdf && <OpcoesPdf onCancelar={() => setPdf(false)} onGerar={(op) => { setPdf(false); gerarOrcamentoPdf(orc, op).catch((e) => alert("Erro ao gerar o PDF: " + (e?.message ?? e))); }} />}
     </section>
   );
 }

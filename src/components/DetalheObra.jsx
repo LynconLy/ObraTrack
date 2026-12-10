@@ -92,7 +92,7 @@ export default function DetalheObra({ obra, onAtualizar, onVoltar }) {
           <div className="botoes"><button className="btn" onClick={() => setEscolhendoIcone(false)}>Cancelar</button></div>
         </Modal>
       )}
-      {pdf && <OpcoesPdf onCancelar={() => setPdf(false)} onGerar={(op) => { setPdf(false); gerarOrcamentoPdf(obraComoOrcamento(obra), op); }} />}
+      {pdf && <OpcoesPdf onCancelar={() => setPdf(false)} onGerar={(op) => { setPdf(false); gerarOrcamentoPdf(obraComoOrcamento(obra), op).catch((e) => alert("Erro ao gerar o PDF: " + (e?.message ?? e))); }} />}
     </section>
   );
 }
